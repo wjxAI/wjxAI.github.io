@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>云舵 CloudPilot · 入口</title>
+<style>
+  :root{--bg:#0f141c;--panel:#1a2331;--panel2:#212c3d;--line:#2b3a4f;--txt:#e6edf6;--dim:#8fa3bd;--main:#ff6a00;--ok:#25c26e}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 18px 40px;background:radial-gradient(900px 500px at 50% -10%,rgba(255,106,0,.18),transparent 60%),var(--bg)}
+  .wrap{width:100%;max-width:560px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#ff8a2b,#ff5a00);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;box-shadow:0 8px 24px rgba(255,106,0,.35)}
+  h1{font-size:22px;margin:0;letter-spacing:.5px}
+  .sub{color:var(--dim);font-size:13px;line-height:1.7;margin:10px 0 22px}
+  .tip{background:rgba(37,194,110,.1);border:1px solid rgba(37,194,110,.35);color:#9be7bf;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:18px;display:flex;gap:10px;align-items:flex-start}
+  .tip b{color:#dff7ea}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);margin-top:5px;flex:none;box-shadow:0 0 0 4px rgba(37,194,110,.18)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;transition:.18s}
+  .card:active{transform:scale(.985)}
+  .card.primary{border-color:rgba(255,106,0,.55);background:linear-gradient(180deg,rgba(255,106,0,.14),rgba(255,106,0,.04)),var(--panel)}
+  .idx{width:38px;height:38px;flex:none;border-radius:11px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--dim);font-size:15px}
+  .card.primary .idx{background:linear-gradient(135deg,#ff8a2b,#ff5a00);color:#fff}
+  .meta{flex:1;min-width:0}
+  .name{font-size:14px;font-weight:600;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+  .badge{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(255,106,0,.18);color:#ffb27a;font-weight:500}
+  .url{font-size:11.5px;color:#7d90a9;word-break:break-all;line-height:1.45;font-family:ui-monospace,Menlo,monospace}
+  .arrow{color:var(--dim);font-size:18px;flex:none}
+  .auto{margin:18px 0 10px;font-size:13px;color:var(--dim);text-align:center;min-height:22px}
+  .auto b{color:var(--main);font-variant-numeric:tabular-nums}
+  .btn{display:block;text-align:center;padding:13px;border-radius:12px;background:var(--panel2);color:var(--txt);text-decoration:none;font-size:14px;border:1px solid var(--line)}
+  .foot{margin-top:26px;color:#5d6f87;font-size:11.5px;line-height:1.8;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">云</div>
+    <h1>云舵 · CloudPilot</h1>
+  </div>
+  <div class="sub">这个网址<b style="color:#c9d6e6">永远不变</b>。打开它会带你去当前可用的控制台入口。</div>
+
+  <div class="tip"><span class="dot"></span><span>下方是当前可用入口，<b id="cd">8</b> 秒后自动进入主入口。<br>进去后如果看到 <b>Pinggy 安全提示页</b>，点一下红色「Enter site」就能进，只需点一次。</span></div>
+
+  <div id="list"></div>
+  <div class="auto" id="autoLine"></div>
+  <a class="btn" href="?noauto=1">取消自动跳转，我先看看列表</a>
+
+  <div class="foot">
+    入口随隧道轮换而更新 · 本页最后同步：<span id="ts">—</span><br>
+    服务器本体一直在线；打不开只可能是入口域名换了，本页会自动跟上。<br>
+    首次进入需在 Pinggy 提示页点一次「Enter site」，之后同一浏览器不再询问。
+  </div>
+</div>
+
+<script>
+// ===== 数据区（自动同步会重写这段）=====
+var BUILD_TS = "2026-12-19 12:03";
+var ENTRIES = [
+  {"slot":"1","name":"主入口","url":"https://tjvzi-101-126-83-83.run.pinggy-free.link"},
+  {"slot":"2","name":"备用入口 2","url":"https://jlubc-101-126-83-236.free.pinggy.net"},
+  {"slot":"3","name":"备用入口 3","url":"https://xrznk-101-126-46-191.free.pinggy.net"},
+  {"slot":"4","name":"备用入口 4","url":"https://terfh-101-126-91-131.free.pinggy.net"}
+];
+// ===== 渲染 =====
+(function(){
+  document.getElementById('ts').textContent = BUILD_TS;
+  var box = document.getElementById('list');
+  ENTRIES.forEach(function(e,i){
+    var a = document.createElement('a');
+    a.className = 'card' + (i === 0 ? ' primary' : '');
+    a.href = e.url;
+    var badge = i === 0 ? '<span class="badge">推荐</span>' : '';
+    a.innerHTML = '<div class="idx">' + (i+1) + '</div>' +
+      '<div class="meta"><div class="name">' + e.name + badge + '</div>' +
+      '<div class="url">' + e.url.replace(/^https:\/\//,'') + '</div></div>' +
+      '<div class="arrow">›</div>';
+    box.appendChild(a);
+  });
+  var noauto = /[?&]noauto=1/.test(location.search);
+  if (noauto || !ENTRIES.length) { document.getElementById('autoLine').textContent = '已取消自动跳转，请手动选择入口'; return; }
+  var n = 8, el = document.getElementById('cd');
+  var t = setInterval(function(){
+    n--;
+    if (n <= 0) { clearInterval(t); el.textContent='0'; document.getElementById('autoLine').textContent='正在前往 ' + ENTRIES[0].name + ' …'; location.href = ENTRIES[0].url; }
+    else { el.textContent = n; }
+  }, 1000);
+})();
+</script>
+</body>
+</html>
