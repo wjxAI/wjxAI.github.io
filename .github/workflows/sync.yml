@@ -1,0 +1,51 @@
+name: Sync entries from control page
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Patch entries from the always-current control page
+        run: |
+          python3 - <<'PY'
+          import re, urllib.request
+          src = "https://4kj3p5wqtd06t.doubao.link/app/app_17m8x7gy4xe/"
+          try:
+              html = urllib.request.urlopen(src, timeout=30).read().decode("utf-8", "ignore")
+          except Exception as e:
+              print("fetch failed:", e)
+              raise SystemExit(0)
+          m1 = re.search(r'var BUILD_TS = "[^"]*";', html)
+          m2 = re.search(r'var ENTRIES = \[.*?\];', html, re.S)
+          if not m1 or not m2:
+              print("pattern not found in source page")
+              raise SystemExit(0)
+          p = "index.html"
+          s = open(p, encoding="utf-8").read()
+          s = re.sub(r'var BUILD_TS = "[^"]*";', m1.group(0), s)
+          s = re.sub(r'var ENTRIES = \[.*?\];', m2.group(0), s, flags=re.S)
+          open(p, "w", encoding="utf-8").write(s)
+          print("patched")
+          PY
+
+      - name: Commit if changed
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "sync tunnel entries"
+            git push
+          fi
